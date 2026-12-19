@@ -53,6 +53,12 @@
       line-height: 1.4;
     }
 
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
     .header {
       padding: 16px 16px 10px;
       position: sticky;
@@ -75,6 +81,12 @@
       letter-spacing: -0.3px;
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .city-pill {
       font-size: 12px;
       font-weight: 600;
@@ -82,6 +94,17 @@
       border-radius: 999px;
       background: var(--badge-bg);
       color: var(--badge-text);
+    }
+
+    .refresh-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
     }
 
     .tabs {
@@ -266,7 +289,7 @@
 
     .empty {
       text-align: center;
-      padding: 40px 20px;
+      padding: 48px 20px;
       color: var(--sub);
       font-size: 14px;
     }
@@ -334,6 +357,7 @@
       padding: 12px;
       font-size: 13px;
       margin-bottom: 12px;
+      white-space: pre-line;
     }
 
     .address-box {
@@ -408,28 +432,34 @@
   </style>
 </head>
 <body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">♠ Покер Афиша</div>
+        <div class="header-right">
+          <div class="city-pill">Санкт-Петербург</div>
+          <button class="refresh-btn" id="refreshBtn" title="Обновить расписание">↻</button>
+        </div>
+      </div>
 
-  <header class="header">
-    <div class="header-top">
-      <div class="brand">♠ Покер Афиша</div>
-      <div class="city-pill">Санкт-Петербург</div>
-    </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-day="today">Сегодня</button>
+        <button class="tab-btn" data-day="tomorrow">Завтра</button>
+        <button class="tab-btn" data-day="all">Все дни</button>
+      </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-day="today">Сегодня</button>
-      <button class="tab-btn" data-day="tomorrow">Завтра</button>
-      <button class="tab-btn" data-day="all">Все дни</button>
-    </div>
+      <div class="filters">
+        <button class="chip active" data-format="all">Все форматы</button>
+        <button class="chip" data-format="Классика">Классика</button>
+        <button class="chip" data-format="Bounty">Bounty</button>
+        <button class="chip" data-format="Freeroll">Freeroll</button>
+      </div>
+    </header>
 
-    <div class="filters">
-      <button class="chip active" data-format="all">Все форматы</button>
-      <button class="chip" data-format="Классика">Классика</button>
-      <button class="chip" data-format="Bounty">Bounty</button>
-      <button class="chip" data-format="Freeroll">Freeroll</button>
-    </div>
-  </header>
-
-  <main class="list" id="tournamentList"></main>
+    <main class="list" id="tournamentList">
+      <div class="empty">Загружаем расписание из таблицы...</div>
+    </main>
+  </div>
 
   <!-- Шторка с деталями -->
   <div class="overlay" id="modalOverlay">
@@ -465,78 +495,9 @@
       }
     }
 
-    // Тестовые данные (можно потом заменить загрузкой из Google Таблицы / JSON)
-    const TOURNAMENTS = [
-      {
-        id: 1,
-        day: "today",
-        club: "RAISE CLUB",
-        title: "CHAMPION TOURNAMENT BY JO",
-        dateText: "19 декабря в 17:00",
-        lateReg: "19 дек., 21:40",
-        format: "Bounty",
-        seats: "78/80",
-        hot: true,
-        address: "Кожевенная линия, 30, лофт BROSKO (Севкабель Порт)",
-        metro: "Василеостровская",
-        buyin: "Уточняется",
-        desc: "Турнир в честь 100 посещений Жени в Raise Club! Bounty · 150 рейтинговых очков.",
-        specs: [
-          { label: "Формат", value: "Bounty" },
-          { label: "Рейтинг", value: "150 очков" },
-          { label: "Занято мест", value: "78 из 80" },
-          { label: "Регистрация до", value: "21:40" }
-        ],
-        url: "https://t.me/raiseclubspbbot"
-      },
-      {
-        id: 2,
-        day: "today",
-        club: "RAISE CLUB",
-        title: "ULTRA HIGHROLL NIGHT",
-        dateText: "19 декабря в 22:30",
-        lateReg: "20 дек., 01:30",
-        format: "Классика",
-        seats: "25/50",
-        hot: false,
-        address: "Кожевенная линия, 30, лофт BROSKO (Севкабель Порт)",
-        metro: "Василеостровская",
-        buyin: "1 200 ₽",
-        desc: "Ночной турнир для тех, кто не спешит заканчивать вечер. Глубокие стеки, вдумчивая игра, неспешная структура и особая атмосфера ночного покера.",
-        specs: [
-          { label: "Первый вход", value: "1 200 ₽" },
-          { label: "Стартовый стек", value: "200 000" },
-          { label: "Re-entry", value: "1 200 ₽" },
-          { label: "Add-on", value: "1 200 ₽" },
-          { label: "Двойной Add-on", value: "2 400 ₽" },
-          { label: "Игроки", value: "25 / 50" }
-        ],
-        url: "https://t.me/raiseclubspbbot"
-      },
-      {
-        id: 3,
-        day: "tomorrow",
-        club: "RAISE CLUB",
-        title: "FREEROLL TOURNAMENT",
-        dateText: "20 декабря в 17:00",
-        lateReg: "20 дек., 21:40",
-        format: "Freeroll",
-        seats: "56/80",
-        hot: false,
-        address: "Кожевенная линия, 30, лофт BROSKO (Севкабель Порт)",
-        metro: "Василеостровская",
-        buyin: "Бесплатно",
-        desc: "Турнир с бесплатным входом — отличный вариант для спокойной воскресной игры и знакомства с клубом.",
-        specs: [
-          { label: "Первый вход", value: "Бесплатно" },
-          { label: "Формат", value: "Классика" },
-          { label: "Занято мест", value: "56 из 80" },
-          { label: "Регистрация до", value: "21:40" }
-        ],
-        url: "https://t.me/raiseclubspbbot"
-      }
-    ];
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQnNBvbw0JcjkJoKK82EnWFzYNlHhtxKaQeFiZTW3p2fW9zHxlGYrSr5PWIWx6GEuqzhvCAy5GL7ATa/pub?gid=0&single=true&output=csv";
 
+    let TOURNAMENTS = [];
     let activeDay = "today";
     let activeFormat = "all";
     let selectedUrl = "";
@@ -544,10 +505,97 @@
     const listEl = document.getElementById("tournamentList");
     const overlay = document.getElementById("modalOverlay");
 
+    // Надёжный парсер CSV (учитывает кавычки и запятые внутри текста)
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cur = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (ch === '"' && inQuotes && next === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(cur);
+          cur = "";
+        } else if ((ch === "\r" || ch === "\n") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cur);
+          if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+          row = [];
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      row.push(cur);
+      if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+      return rows;
+    }
+
+    async function loadTournaments() {
+      listEl.innerHTML = `<div class="empty">Загружаем расписание...</div>`;
+      try {
+        const res = await fetch(`${CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+
+        if (rows.length < 2) {
+          TOURNAMENTS = [];
+          render();
+          return;
+        }
+
+        const headers = rows[0].map((h) => h.trim());
+        TOURNAMENTS = rows.slice(1).map((cols, idx) => {
+          const obj = {};
+          headers.forEach((h, i) => {
+            obj[h] = (cols[i] || "").trim();
+          });
+          return {
+            id: idx + 1,
+            day: (obj.day || "all").toLowerCase(),
+            club: obj.club || "Клуб",
+            title: obj.title || "Турнир",
+            dateText: obj.dateText || "",
+            lateReg: obj.lateReg || "",
+            format: obj.format || "Классика",
+            seats: obj.seats || "",
+            hot: String(obj.hot).toLowerCase() === "true",
+            metro: obj.metro || "",
+            address: obj.address || "",
+            buyin: obj.buyin || "Уточняется",
+            desc: obj.desc || "",
+            url: obj.url || ""
+          };
+        }).filter((t) => t.title);
+
+        render();
+      } catch (err) {
+        console.error(err);
+        listEl.innerHTML = `<div class="empty">Не удалось загрузить таблицу. Проверь интернет и нажми ↻</div>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function render() {
       const filtered = TOURNAMENTS.filter((t) => {
         const matchDay = activeDay === "all" || t.day === activeDay;
-        const matchFormat = activeFormat === "all" || t.format === activeFormat;
+        const matchFormat = activeFormat === "all" || t.format.toLowerCase() === activeFormat.toLowerCase();
         return matchDay && matchFormat;
       });
 
@@ -556,29 +604,35 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map((t) => `
-        <article class="card" onclick="openModal(${t.id})">
-          <div class="card-head">
-            <div class="club-name">${t.club}</div>
-            <div class="seats-badge ${t.hot ? "hot" : ""}">${t.seats} записей</div>
-          </div>
-          <div class="title">${t.title}</div>
-          <div class="meta-time">${t.dateText}</div>
-          <div class="meta-sub">Запись до ${t.lateReg} · м. ${t.metro}</div>
-          <div class="tags">
-            <span class="tag">${t.format}</span>
-          </div>
-          <div class="card-foot">
-            <div class="buyin">
-              <span>Вход</span>
-              ${t.buyin}
+      listEl.innerHTML = filtered.map((t) => {
+        const metaParts = [];
+        if (t.lateReg) metaParts.push(`Запись до ${escapeHtml(t.lateReg)}`);
+        if (t.metro) metaParts.push(`м. ${escapeHtml(t.metro)}`);
+
+        return `
+          <article class="card" onclick="openModal(${t.id})">
+            <div class="card-head">
+              <div class="club-name">${escapeHtml(t.club)}</div>
+              ${t.seats ? `<div class="seats-badge ${t.hot ? "hot" : ""}">${escapeHtml(t.seats)} записей</div>` : ""}
             </div>
-            <button class="btn-primary" onclick="event.stopPropagation(); goRegister('${t.url}')">
-              Записаться →
-            </button>
-          </div>
-        </article>
-      `).join("");
+            <div class="title">${escapeHtml(t.title)}</div>
+            ${t.dateText ? `<div class="meta-time">${escapeHtml(t.dateText)}</div>` : ""}
+            ${metaParts.length ? `<div class="meta-sub">${metaParts.join(" · ")}</div>` : ""}
+            <div class="tags">
+              <span class="tag">${escapeHtml(t.format)}</span>
+            </div>
+            <div class="card-foot">
+              <div class="buyin">
+                <span>Вход</span>
+                ${escapeHtml(t.buyin)}
+              </div>
+              <button class="btn-primary" onclick="event.stopPropagation(); goRegister('${escapeHtml(t.url)}')">
+                Записаться →
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     function openModal(id) {
@@ -590,16 +644,29 @@
       document.getElementById("mClub").textContent = t.club;
       document.getElementById("mTitle").textContent = t.title;
       document.getElementById("mTime").textContent = t.dateText;
-      document.getElementById("mLate").textContent = `Окончание регистрации: ${t.lateReg}`;
-      document.getElementById("mDesc").textContent = t.desc;
+      document.getElementById("mLate").textContent = t.lateReg ? `Окончание регистрации: ${t.lateReg}` : "";
+      document.getElementById("mDesc").textContent = t.desc || "Подробности уточняйте у клуба.";
       document.getElementById("mAddrClub").textContent = t.club;
-      document.getElementById("mAddr").textContent = `Санкт-Петербург, ${t.address}`;
-      document.getElementById("mSpecs").innerHTML = t.specs.map((s) => `
+      document.getElementById("mAddr").textContent = t.address
+        ? `Санкт-Петербург, ${t.address}`
+        : (t.metro ? `м. ${t.metro}` : "Адрес уточняется");
+
+      const specs = [
+        { label: "Вход", value: t.buyin },
+        { label: "Формат", value: t.format }
+      ];
+      if (t.seats) specs.push({ label: "Записей", value: t.seats });
+      if (t.lateReg) specs.push({ label: "Лейтрег до", value: t.lateReg });
+
+      document.getElementById("mSpecs").innerHTML = specs.map((s) => `
         <div class="spec">
-          <small>${s.label}</small>
-          <strong>${s.value}</strong>
+          <small>${escapeHtml(s.label)}</small>
+          <strong>${escapeHtml(s.value)}</strong>
         </div>
       `).join("");
+
+      const regBtn = document.getElementById("mRegister");
+      regBtn.style.display = t.url ? "block" : "none";
 
       overlay.classList.add("open");
     }
@@ -609,6 +676,7 @@
     }
 
     function goRegister(url) {
+      if (!url) return;
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
       if (tg?.openTelegramLink && url.startsWith("https://t.me/")) {
         tg.openTelegramLink(url);
@@ -635,13 +703,18 @@
       });
     });
 
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+      loadTournaments();
+    });
+
     document.getElementById("mClose").addEventListener("click", closeModal);
     document.getElementById("mRegister").addEventListener("click", () => goRegister(selectedUrl));
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) closeModal();
     });
 
-    render();
+    loadTournaments();
   </script>
 </body>
 </html>
